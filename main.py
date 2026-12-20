@@ -3,7 +3,6 @@
 The picture lives in :mod:`imagedata` as base64 so this module stays readable.
 Running it decodes the payload, verifies a 1024x1024 JPEG, and writes it out.
 """
-
 import argparse
 import base64
 import binascii
@@ -70,24 +69,17 @@ def validate_jpeg(data: bytes) -> tuple[int, int]:
         raise ImageDataError("image data lacks the JPEG EOI (end) marker")
     size = jpeg_dimensions(data)
     if size != EXPECTED_SIZE:
-        raise ImageDataError(
-            f"expected {EXPECTED_SIZE[0]}x{EXPECTED_SIZE[1]} image, got {size[0]}x{size[1]}"
-        )
+        raise ImageDataError(f"expected {EXPECTED_SIZE[0]}x{EXPECTED_SIZE[1]}, got {size[0]}x{size[1]}")
     return size
-
-
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse the optional output path and the quiet flag."""
-    parser = argparse.ArgumentParser(description="Decode and write the Guilty Cat JPEG (1024x1024).")
-    parser.add_argument("output", nargs="?", type=Path, default=DEFAULT_OUTPUT,
-                        help="where to write the image (default: image.jpg)")
-    parser.add_argument("-q", "--quiet", action="store_true", help="stay silent on success")
-    return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     """Decode, validate, and write the image; return an exit code."""
-    args = parse_args(argv)
+    parser = argparse.ArgumentParser(description="Decode and write the Guilty Cat JPEG (1024x1024).")
+    parser.add_argument("output", nargs="?", type=Path, default=DEFAULT_OUTPUT,
+                        help="where to write the image (default: image.jpg)")
+    parser.add_argument("-q", "--quiet", action="store_true", help="stay silent on success")
+    args = parser.parse_args(argv)
     try:
         data = decode_image(IMAGE_B64)
         width, height = validate_jpeg(data)
